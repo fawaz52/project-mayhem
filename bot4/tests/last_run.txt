@@ -1,0 +1,51 @@
+PASS  new profile: contract §8 defaults, stored under Player_<id> with our lock
+PASS  migration v1 -> v2 (fixture schema) preserves data, renames field, fills new defaults, persists
+PASS  future schemaVersion is refused: guest read-only, stored record untouched, zero writes
+PASS  unversioned/corrupt record is not overwritten
+PASS  load failure NEVER overwrites existing profile with defaults; later load recovers real data
+PASS  transient errors are retried with exponential backoff (1s, 2s)
+PASS  duplicate reward (same txId) grants once, also across save/release/reload
+PASS  invalid rewards rejected (negative, fractional, huge, bad id, non-table)
+PASS  transaction dedup window is bounded (oldest evicted)
+PASS  receipt: grants + persists BEFORE PurchaseGranted; duplicate PurchaseId does not re-grant or re-write
+PASS  receipt: save failure -> NotProcessedYet; redelivery after recovery -> Granted exactly once
+PASS  receipt: disabled / unknown / non-cosmetic / absent player / unloaded profile -> NotProcessedYet, no mutation
+PASS  retry ordering: a queued save never starts until the earlier save finishes its retries
+PASS  budget-aware: save waits while request budget is exhausted
+PASS  session lock: second server cannot load a held profile and never writes
+PASS  stale lock takeover; old owner's later save detects LockLost and does not clobber
+PASS  shutdown: all dirty profiles saved + locks released; hung backend respects deadline
+PASS  configurable key prefix isolates test store keys (v1.3.0 CR-3)
+PASS  store name: attribute > config > default; Studio default is a separate _STUDIO store; bad names ignored
+PASS  rewards: only TargetScore/TimeUp pay; Aborted, BothTeamsEmpty, EmptyTeam, unknown reasons pay nothing
+PASS  B4-04: in-flight save retry (budget exhausted, long backoff) is cut short by shutdown; total <= 25 s
+PASS  B4-04: without shutdown the full retry schedule is bounded and ordered (1,2,4,8 s)
+PASS  B4-03: Locked profile is retried and becomes writable once the other lock is released
+PASS  B4-03: DataStore blip: Failed load is retried and never writes defaults over the stored profile
+PASS  B4-03: retry window is bounded; permanent outcomes (Corrupt, Incompatible) are not retried; leaving stops the retry
+PASS  B4-10: recordVersion: future envelope refused untouched; missing version treated as corrupt (read-only guest)
+PASS  B4-07: Studio never uses the production store, even when named explicitly
+PASS  B4-01 (Bot 4 side): matchId is an opaque non-empty string; reward key stable and idempotent
+PASS  B4-05: settleMatch pays every present team member once; zero-kill/zero-death players get the loss bonus; others nothing
+PASS  settings sanitize: clamps, rejects NaN/inf/strings, ignores unknown keys, keeps nil touchLayout default
+PASS  touchLayout sanitize clamps and caps entries
+PASS  loadout validation: availability, slots, hero/weapon compatibility, bad ids
+PASS  equip validation requires ownership and matching slot
+PASS  match reward is capped and integral
+PASS  retired weapon ids (rifle_basic/sword_basic) are remapped on load without a version bump
+PASS  defaults use final ids
+PASS  touchLayout sanitize bounds work on oversized hostile payload (v1.3.0)
+PASS  equip/loadout reject non-string ids and oversized strings
+PASS  unowned cosmetic rejected
+PASS  isSmallTable: bounds keys, depth, string length, rejects functions
+PASS  loadout: old and new retired ids stay rejected by validateLoadout (only remap-on-load accepts them)
+PASS  B4-02: loadout requires ownership: unlock-gated weapon rejected unless in inventory.weapons; starters always owned
+PASS  B4-02: legacy profiles gain inventory.heroes/weapons on load (additive)
+PASS  B4-08: isSmallTable rejects long string keys and NaN/inf numbers
+PASS  button in the centre is pushed out and ends clear of the zone
+PASS  off-screen drag is clamped on screen
+PASS  legal position is untouched
+PASS  result never overlaps centre across a grid of drops and viewports
+PASS  shipped default layout passes the clear-centre check on common viewports
+
+49 passed, 0 failed

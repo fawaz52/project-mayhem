@@ -1,0 +1,9 @@
+{
+  "name": "ProjectMayhem",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "$className": "ReplicatedStorage", "Shared": { "$path": "src/ReplicatedStorage/Shared" }, "Combat": { "$path": "src/ReplicatedStorage/Combat" } },
+    "ServerScriptService": { "$className": "ServerScriptService", "Server": { "$path": "src/ServerScriptService/Server" } },
+    "StarterPlayer": { "$className": "StarterPlayer", "StarterPlayerScripts": { "$className": "StarterPlayerScripts", "Client": { "$path": "src/StarterPlayer/StarterPlayerScripts/Client" } } }
+  }
+}

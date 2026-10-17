@@ -1,0 +1,18 @@
+{
+  "name": "Mayhem_Bot4_Preview",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": { "$path": "src/ReplicatedStorage/Shared" }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Server": { "$className": "Folder", "Data": { "$path": "src/ServerScriptService/Server/Data" }, "Services": { "$path": "src/ServerScriptService/Server/Services" } }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": { "$className": "StarterPlayerScripts", "Client": { "$className": "Folder", "UI": { "$path": "src/StarterPlayer/StarterPlayerScripts/Client/UI" }, "Settings": { "$path": "src/StarterPlayer/StarterPlayerScripts/Client/Settings" } } }
+    }
+  }
+}
