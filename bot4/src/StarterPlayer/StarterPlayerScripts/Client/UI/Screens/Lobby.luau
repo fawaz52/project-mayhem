@@ -14,15 +14,20 @@ local Prefs = require(UI.Parent.Settings.Prefs)
 local Lobby = {}
 local C, S = Theme.colors, Theme.space
 
-function Lobby.build(layer, openSettings)
+function Lobby.build(layer, openSettings, closeMenu)
 	local self = {}
 	local dim = Kit.frame(layer, { BackgroundColor3 = C.bg, BackgroundTransparency = 0.25 })
 	local panel = Kit.panel(dim, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 760, 0.92, 0) })
 	Kit.padding(panel, S.l)
 	Kit.label(panel, "PROJECT MAYHEM  ·  Team Clash 6v6", "title", { Size = UDim2.new(1, 0, 0, 38), AutomaticSize = Enum.AutomaticSize.None })
 	local credits = Kit.label(panel, "", "body", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 6), Size = UDim2.fromOffset(240, 26), AutomaticSize = Enum.AutomaticSize.None, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = C.accent })
-	local statusLine = Kit.label(panel, "", "body", { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 26), AutomaticSize = Enum.AutomaticSize.None, TextColor3 = C.textDim })
-	local saveWarn = Kit.label(panel, "", "small", { Position = UDim2.fromOffset(0, 68), Size = UDim2.new(1, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.None, TextColor3 = C.warn })
+	-- Close/Play button: the menu must always be dismissible (M or Escape also toggle it, see UIMain).
+	local closeBtn = Kit.button(panel, { text = "Close menu (M)", name = "CloseMenu", primary = true, size = UDim2.fromOffset(200, Theme.minTouch), onClick = function() if closeMenu then closeMenu() end end })
+	closeBtn.btn.AnchorPoint = Vector2.new(1, 0)
+	closeBtn.btn.Position = UDim2.new(1, 0, 0, 40)
+	closeBtn.btn.ZIndex = 5
+	local statusLine = Kit.label(panel, "", "body", { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, -210, 0, 26), AutomaticSize = Enum.AutomaticSize.None, TextColor3 = C.textDim })
+	local saveWarn = Kit.label(panel, "", "small", { Position = UDim2.fromOffset(0, 68), Size = UDim2.new(1, -210, 0, 20), AutomaticSize = Enum.AutomaticSize.None, TextColor3 = C.warn })
 
 	local body = Kit.new("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(0, 94), Size = UDim2.new(1, 0, 1, -94), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8 }, panel)
 	Kit.list(body, Enum.FillDirection.Vertical, S.m)
@@ -64,12 +69,14 @@ function Lobby.build(layer, openSettings)
 	settingsBtn.btn.LayoutOrder = 5
 
 	-- First-run help card ------------------------------------------------------------------------
+	local helpDismissed = false -- local: survives ProfileSync snapshots (guest mode never persists tutorialDone)
 	local help = Kit.panel(body, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.panelAlt, LayoutOrder = 0 })
 	Kit.padding(help, S.m)
 	Kit.list(help, Enum.FillDirection.Vertical, S.s)
 	Kit.label(help, "How to play", "heading")
 	local helpText = Kit.label(help, "", "body")
 	local gotIt = Kit.button(help, { text = "Got it", name = "GotIt", size = UDim2.new(0, 160, 0, Theme.minTouch), onClick = function()
+		helpDismissed = true
 		help.Visible = false
 		Prefs.profile.tutorialDone = true
 		Adapter.fireBot4("TutorialDone")
@@ -102,7 +109,7 @@ function Lobby.build(layer, openSettings)
 		else
 			saveWarn.Text = ""
 		end
-		help.Visible = not p.tutorialDone
+		help.Visible = not (p.tutorialDone or helpDismissed)
 		helpText.Text = hints()
 	end
 

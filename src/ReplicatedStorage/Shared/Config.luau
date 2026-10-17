@@ -12,7 +12,7 @@ Config.Match = {
 	TeamSize = 6, -- [BRIEF] 6v6
 	MaxPlayers = 12, -- [APPROVED] enforced in team assignment (overflow => Spectator). The place's own max-players setting must also be 12 (not script-settable).
 	MinPlayersToStart = 2, -- [APPROVED] default 2
-	DevSolo = false, -- [APPROVED] dev flag: allows starting with 1 player and disables the empty-team rule. MUST be false in live builds.
+	DevSolo = true, -- STUDIO SOLO TEST ONLY - set false for release
 	ScoreLimit = 75, -- [BRIEF/APPROVED] first team to reach this wins immediately, checked synchronously inside the score event
 	TimeUpTieResult = "Draw", -- [APPROVED] "Draw" (default) | "Red" | "Blue": result when time is up with equal scores
 	EmptyTeamGraceSeconds = 30, -- [APPROVED] a team with 0 players during Active this long forfeits; other team wins

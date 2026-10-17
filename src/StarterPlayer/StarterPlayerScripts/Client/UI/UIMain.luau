@@ -42,9 +42,16 @@ function UIMain.start()
 	local resultsScreen = Results.build(root.results)
 	local settingsHandle
 	local lobby
+	local menuOpen = true -- player-dismissible lobby menu; reopened with M / Escape; forced hidden in Countdown/Active
+	local curState = nil
+	local route
 	local function closeSettings()
 		root.modal.Visible = false
 		ControllerFocus.setLayer(root.lobby.Visible and root.lobby or nil, lobby and lobby.focus)
+	end
+	local function closeMenu()
+		menuOpen = false
+		route(curState)
 	end
 	lobby = Lobby.build(root.lobby, function()
 		if not settingsHandle then
@@ -57,6 +64,17 @@ function UIMain.start()
 		end
 		root.modal.Visible = true
 		ControllerFocus.setLayer(root.modal, settingsHandle.focus)
+	end, closeMenu)
+	-- M or Escape toggles the lobby menu (only outside a match; never while Settings is open)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		local k = input.KeyCode
+		if k ~= Enum.KeyCode.M and k ~= Enum.KeyCode.Escape then return end
+		if k == Enum.KeyCode.M and processed then return end
+		if root.modal.Visible then return end
+		local inLobby = curState == "Lobby" or curState == "Intermission" or curState == nil
+		if not inLobby then return end
+		menuOpen = not menuOpen
+		route(curState)
 	end)
 	-- Tap on the score bar toggles the scoreboard for touch players (no key to hold)
 	UserInputService.TouchTap:Connect(function(positions, processed)
@@ -65,16 +83,20 @@ function UIMain.start()
 		end
 	end)
 
-	local function route(state)
+	function route(state)
+		if state ~= curState and (state == "Lobby" or state == "Intermission" or state == "Results") then
+			menuOpen = true -- fresh lobby phase: show the menu again
+		end
+		curState = state
 		local inLobby = state == "Lobby" or state == "Intermission" or state == nil
 		local inMatch = state == "Countdown" or state == "Active"
-		root.lobby.Visible = inLobby
+		root.lobby.Visible = inLobby and menuOpen
 		root.hud.Visible = inMatch
 		root.results.Visible = state == "Results"
 		touch.setActive(state == "Active" or state == "Countdown")
 		if not inMatch then board.show(false) end
 		if root.modal.Visible then return end
-		if inLobby then ControllerFocus.setLayer(root.lobby, lobby.focus)
+		if inLobby then ControllerFocus.setLayer(menuOpen and root.lobby or nil, lobby.focus)
 		elseif state == "Results" then ControllerFocus.setLayer(root.results, resultsScreen.focus)
 		else ControllerFocus.setLayer(nil) end
 	end

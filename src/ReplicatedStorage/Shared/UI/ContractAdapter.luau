@@ -61,7 +61,7 @@ Adapter.ProposedRemotes = { Scoreboard = "ScoreboardUpdated" } -- RequestPlay re
 ------------------------------------------------------------------------
 Adapter.MatchStates = Constants.MatchStates -- Lobby, Intermission, Countdown, Active, Results
 Adapter.MaxPlayers = Config.Match.MaxPlayers or 12 -- [CONTRACT v1.2.0] 6v6 cap; overflow => Spectator
-Adapter.MinPlayersToStart = Config.Match.MinPlayersToStart or 2
+Adapter.MinPlayersToStart = Config.Match.DevSolo and 1 or Config.Match.MinPlayersToStart or 2 -- mirrors MatchMachine:MinPlayers
 Adapter.ScoreLimit = Config.Match.ScoreLimit or 75
 Adapter.Teams = { "Red", "Blue" } -- ids [CONTRACT]; "Spectator" is internal (TeamAssigned may send it)
 Adapter.TeamAttribute = Config.Attributes.Team -- "MayhemTeam" (player attribute)
